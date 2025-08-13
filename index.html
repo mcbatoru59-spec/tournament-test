@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トーナメントテスト版</title>
+<style>
+body { font-family: sans-serif; background:#f3f4f6; margin:0; padding:0; }
+.container { max-width: 900px; margin: 0 auto; padding: 16px; }
+h1 { text-align:center; }
+.card { background:white; padding:16px; border-radius:8px; }
+.round-title { font-weight:bold; background:#e5e7eb; padding:6px; border-radius:6px; text-align:center; margin-bottom:8px; }
+.match { background:#f8f9fa; padding:8px; border-radius:6px; margin-bottom:8px; }
+.team { background:white; padding:6px; border-radius:4px; margin:4px 0; display:flex; justify-content:space-between; cursor:pointer; }
+.winner { background:#d1fae5 !important; font-weight:bold; }
+.video-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:1000; }
+.video-container { background:white; padding:10px; border-radius:8px; max-width:800px; width:90%; }
+.video-container iframe { width:100%; height:50vh; border-radius:6px; }
+.close-btn { position:absolute; top:10px; right:15px; background:#ef4444; color:white; font-weight:bold; border-radius:50%; padding:5px 10px; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>16チームトーナメント（テスト2試合）</h1>
+  <div class="card">
+    <div class="round">
+      <div class="round-title">16強戦</div>
+      <div class="match" data-video-id="match1">
+        <div class="team" onclick="showVideo('match1', event)">
+          <span>チームA</span><span>2</span>
+        </div>
+        <div class="team winner" onclick="showVideo('match1', event)">
+          <span>チームB</span><span>3</span>
+        </div>
+      </div>
+      <div class="match" data-video-id="match2">
+        <div class="team winner" onclick="showVideo('match2', event)">
+          <span>チームC</span><span>4</span>
+        </div>
+        <div class="team" onclick="showVideo('match2', event)">
+          <span>チームD</span><span>1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="video-modal" id="videoModal">
+  <div class="video-container">
+    <div class="close-btn" onclick="closeModal()">×</div>
+    <h3 id="videoTitle">対戦動画</h3>
+    <div id="videoPlaceholder" style="text-align:center; padding:20px;">動画を読み込んでいます...</div>
+  </div>
+</div>
+
+<script>
+const videoLinks = {
+  match1: "https://www.youtube.com/embed/VIDEO_ID_1",
+  match2: "https://www.youtube.com/embed/VIDEO_ID_2"
+};
+
+function showVideo(matchId, event) {
+  event.stopPropagation();
+  const modal = document.getElementById("videoModal");
+  const videoTitle = document.getElementById("videoTitle");
+  const videoPlaceholder = document.getElementById("videoPlaceholder");
+  const match = document.querySelector(`[data-video-id='${matchId}']`);
+  const names = Array.from(match.querySelectorAll('.team span:first-child')).map(e=>e.textContent);
+  videoTitle.textContent = names[0] + " vs " + names[1];
+  videoPlaceholder.innerHTML = `<iframe src="${videoLinks[matchId]}" allowfullscreen></iframe>`;
+  modal.style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("videoModal").style.display = "none";
+  document.getElementById("videoPlaceholder").innerHTML = "動画を読み込んでいます...";
+}
+
+window.addEventListener("click", e => {
+  if (e.target.id === "videoModal") closeModal();
+});
+</script>
+</body>
+</html>
